@@ -21,7 +21,6 @@ At
 \\frac{x^2-25}{x-5}=15
 
 PM
-PM
 `;
 
 /* Typing speed: milliseconds per character (higher = slower) */
@@ -69,11 +68,42 @@ openLetterButton.addEventListener("click", () => {
   paperWrap.style.setProperty("--dy", `${(paperHeight - folded.height) / 2}px`);
 
   // Wait for the real end of the paper animations, not a guessed timeout.
-  const animations = paperWrap.getAnimations({ subtree: true });
 
-  Promise.all(animations.map((animation) => animation.finished.catch(() => {})))
-    .then(startWriting);
+openLetterButton.addEventListener("click", () => {
+  if (state !== "initial") return;
+
+  const folded = openLetterButton.getBoundingClientRect();
+  setState("unfolding");
+
+  const paperWidth = paperWrap.offsetWidth;
+  const paperHeight = paperWrap.offsetHeight;
+
+  paperWrap.style.setProperty("--from-x", folded.width / paperWidth);
+  paperWrap.style.setProperty("--from-y", folded.height / (paperHeight / 3));
+  paperWrap.style.setProperty("--dx", `${(paperWidth - folded.width) / 2}px`);
+  paperWrap.style.setProperty("--dy", `${(paperHeight - folded.height) / 2}px`);
+
+  // Wait until the browser has applied the unfolding state.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const animations = paperWrap.getAnimations({ subtree: true });
+
+      if (animations.length === 0) {
+        startWriting();
+        return;
+      }
+
+      Promise.all(
+        animations.map(animation =>
+          animation.finished.catch(() => {})
+        )
+      ).then(() => {
+        startWriting();
+      });
+    });
+  });
 });
+
 
 /* ---------- Writing ---------- */
 
