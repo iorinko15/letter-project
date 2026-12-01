@@ -136,6 +136,16 @@ button {
   pointer-events: none;
 }
 
+.final-copy {
+  text-align: center;
+  line-height: 2;
+}
+
+.final-copy mjx-container {
+  margin: 12px 0 !important;
+  font-size: 115% !important;
+}
+
 @keyframes widen {
   from { transform: scale(var(--from-x, 1), var(--from-y, 1)); }
   to { transform: none; }
