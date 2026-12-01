@@ -11,7 +11,17 @@ Now, like it’s almost Christmas I thought why not have a little fun.
 
 Do you want to know who I am?`;
 
-const FINAL_MESSAGE = ``;
+const FINAL_MESSAGE = `
+Come to Dorm
+
+\\frac{x^2-9}{x-3}=12
+
+At
+
+\\frac{x^2-25}{x-5}=15
+
+PM
+`;`;
 
 /* Typing speed: milliseconds per character (higher = slower) */
 const TYPE_DELAY_MS = 42;
