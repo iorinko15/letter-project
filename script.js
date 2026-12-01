@@ -54,10 +54,40 @@ function setState(next) {
 
 /* ---------- Unfolding ---------- */
 
-openLetterButton.addEventListener("click", () => {
+
+function openLetter() {
   if (state !== "initial") return;
+
   const folded = openLetterButton.getBoundingClientRect();
   setState("unfolding");
+
+  const paperWidth = paperWrap.offsetWidth;
+  const paperHeight = paperWrap.offsetHeight;
+
+  paperWrap.style.setProperty("--from-x", folded.width / paperWidth);
+  paperWrap.style.setProperty("--from-y", folded.height / (paperHeight / 3));
+  paperWrap.style.setProperty("--dx", `${(paperWidth - folded.width) / 2}px`);
+  paperWrap.style.setProperty("--dy", `${(paperHeight - folded.height) / 2}px`);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const animations = paperWrap.getAnimations({ subtree: true });
+
+      if (animations.length === 0) {
+        startWriting();
+        return;
+      }
+
+      Promise.all(
+        animations.map(animation => animation.finished.catch(() => {}))
+      ).then(startWriting);
+    });
+  });
+}
+
+openLetterButton.addEventListener("click", openLetter);
+
+   
 
   // Match the first frame of the unfolding sheet to the folded letter.
   const paperWidth = paperWrap.offsetWidth;
