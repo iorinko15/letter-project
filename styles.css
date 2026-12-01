@@ -253,6 +253,8 @@ button {
 /* ---------- Response buttons ---------- */
 
 .responses {
+  position: relative;
+  z-index: 12;
   margin-top: 30px;
   padding: 6px 0 10px;
   display: flex;
@@ -279,23 +281,22 @@ button {
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+  pointer-events: auto;
+  position: relative;
 }
-
-.choice:focus-visible { outline-style: solid; }
 
 .yes-button {
   background: var(--blue);
   color: #fff;
-  position: relative;
   z-index: 11;
+  pointer-events: auto;
 }
-
-.yes-button:hover { background: var(--blue-dark); }
 
 .no-button {
   background: var(--yellow);
   color: var(--ink);
-  touch-action: none;
+  touch-action: manipulation;
+  pointer-events: auto;
 }
 
 .no-button.is-loose {
