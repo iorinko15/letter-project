@@ -3,7 +3,13 @@
    Line breaks are kept exactly as you type them.
    Do not use a backtick, a backslash or ${ inside your text.
    ========================================================== */
-const LETTER_TEXT = ``;
+const LETTER_TEXT = `I think you are someone who lighten people’s days just by your presence. Even with the little conversations we’ve had, I know you are such a hardworking and kind person who cares truly about those around you. I hope you are enjoying your time in this weird but somehow magical bubble called AC and finding what you are looking for.
+
+This is a little letter of appreciation to you. Never forget how amazing you are and how much people appreciate having you in AC and out! Thank you for being Maya :)
+
+Now, like it’s almost Christmas I thought why not have a little fun. 
+
+Do you want to know who I am?`;
 
 const FINAL_MESSAGE = ``;
 
