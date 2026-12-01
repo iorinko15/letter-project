@@ -44,7 +44,7 @@ const yesButton = document.getElementById("yesButton");
 const noButton = document.getElementById("noButton");
 const revealStage = document.getElementById("revealStage");
 const revealPaper = document.getElementById("revealPaper");
-const finalCopy = document.getElementById("finalCopy");
+const Copy = document.getElementById("finalCopy");
 
 /* initial -> unfolding -> writing -> response -> reveal */
 let state = "initial";
@@ -306,7 +306,11 @@ yesButton.addEventListener("click", () => {
   window.clearTimeout(typingTimer);
   noButton.remove();
   letterStage.hidden = true;
-  finalCopy.textContent = FINAL_MESSAGE;
+ finalCopy.textContent = FINAL_MESSAGE;
+
+if (window.MathJax && window.MathJax.typesetPromise) {
+  window.MathJax.typesetPromise([finalCopy]);
+}
   revealStage.hidden = false;
   window.scrollTo(0, 0);
   revealPaper.focus({ preventScroll: true });
