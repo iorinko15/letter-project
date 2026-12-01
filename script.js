@@ -255,12 +255,16 @@ document.addEventListener("pointermove", (event) => {
   }
 });
 
-// Touch: jump on contact; preventDefault stops the follow-up click.
-noButton.addEventListener("touchstart", (event) => {
+// Touch: move the No button when tapped.
+noButton.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "touch") return;
+
   event.preventDefault();
-  const touch = event.changedTouches[0];
-  moveNoButton({ x: touch.clientX, y: touch.clientY });
-}, { passive: false });
+  moveNoButton({
+    x: event.clientX,
+    y: event.clientY
+  });
+});
 
 // Keyboard, pen or anything else that still manages to activate it.
 noButton.addEventListener("click", (event) => {
