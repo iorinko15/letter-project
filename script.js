@@ -21,7 +21,7 @@ At
 \\frac{x^2-25}{x-5}=15
 
 PM
-`;`;
+`;
 
 /* Typing speed: milliseconds per character (higher = slower) */
 const TYPE_DELAY_MS = 42;
