@@ -1,0 +1,228 @@
+/* ==========================================================
+   YOUR CONTENT: edit only between the backticks ( ` ).
+   Line breaks are kept exactly as you type them.
+   Do not use a backtick, a backslash or ${ inside your text.
+   ========================================================== */
+const LETTER_TEXT = ``;
+
+const FINAL_MESSAGE = ``;
+
+/* Typing speed: milliseconds per character (higher = slower) */
+const TYPE_DELAY_MS = 42;
+
+/* ========================================================== */
+
+const experience = document.getElementById("experience");
+const openLetterButton = document.getElementById("openLetter");
+const paperWrap = document.getElementById("paperWrap");
+const letterStage = document.getElementById("letterStage");
+const letterPaper = document.getElementById("letterPaper");
+const letterScroll = document.getElementById("letterScroll");
+const letterCopy = document.getElementById("letterCopy");
+const responses = document.getElementById("responses");
+const yesButton = document.getElementById("yesButton");
+const noButton = document.getElementById("noButton");
+const revealStage = document.getElementById("revealStage");
+const revealPaper = document.getElementById("revealPaper");
+const finalCopy = document.getElementById("finalCopy");
+
+/* initial -> unfolding -> writing -> response -> reveal */
+let state = "initial";
+let typingTimer = null;
+let followText = true;
+
+function setState(next) {
+  state = next;
+  experience.dataset.state = next;
+}
+
+/* ---------- Unfolding ---------- */
+
+openLetterButton.addEventListener("click", () => {
+  if (state !== "initial") return;
+  const folded = openLetterButton.getBoundingClientRect();
+  setState("unfolding");
+
+  // Match the first frame of the unfolding sheet to the folded letter.
+  const paperWidth = paperWrap.offsetWidth;
+  const paperHeight = paperWrap.offsetHeight;
+  paperWrap.style.setProperty("--from-x", folded.width / paperWidth);
+  paperWrap.style.setProperty("--from-y", folded.height / (paperHeight / 3));
+  paperWrap.style.setProperty("--dx", `${(paperWidth - folded.width) / 2}px`);
+  paperWrap.style.setProperty("--dy", `${(paperHeight - folded.height) / 2}px`);
+
+  // Wait for the real end of the paper animations, not a guessed timeout.
+  const animations = paperWrap.getAnimations({ subtree: true });
+
+  Promise.all(animations.map((animation) => animation.finished.catch(() => {})))
+    .then(startWriting);
+});
+
+/* ---------- Writing ---------- */
+
+function splitCharacters(text) {
+  // Keeps emoji and accented characters whole.
+  if (window.Intl && Intl.Segmenter) {
+    return Array.from(new Intl.Segmenter().segment(text), (part) => part.segment);
+  }
+  return Array.from(text);
+}
+
+function startWriting() {
+  if (state !== "unfolding") return;
+  setState("writing");
+  letterPaper.hidden = false;
+  letterScroll.focus({ preventScroll: true });
+
+  const characters = splitCharacters(LETTER_TEXT);
+  const textNode = document.createTextNode("");
+  letterCopy.replaceChildren(textNode);
+  let index = 0;
+
+  function writeNextCharacter() {
+    if (index >= characters.length) {
+      showResponses();
+      return;
+    }
+    textNode.appendData(characters[index]);
+    index += 1;
+    if (followText) letterScroll.scrollTop = letterScroll.scrollHeight;
+    typingTimer = window.setTimeout(writeNextCharacter, TYPE_DELAY_MS);
+  }
+
+  writeNextCharacter();
+}
+
+// If the reader scrolls up to re-read, stop following until they return.
+letterScroll.addEventListener("scroll", () => {
+  const distance = letterScroll.scrollHeight - letterScroll.scrollTop - letterScroll.clientHeight;
+  followText = distance < 24;
+});
+
+function showResponses() {
+  setState("response");
+  responses.hidden = false;
+  if (followText) letterScroll.scrollTop = letterScroll.scrollHeight;
+}
+
+/* ---------- The No button ---------- */
+
+const EDGE = 16;         // minimum gap from the screen edge
+const CLEARANCE = 48;    // minimum gap from the Yes button
+const NEAR = 24;         // mouse distance that triggers a jump
+
+function viewport() {
+  const view = window.visualViewport;
+  return view
+    ? { left: view.offsetLeft, top: view.offsetTop, width: view.width, height: view.height }
+    : { left: 0, top: 0, width: document.documentElement.clientWidth, height: window.innerHeight };
+}
+
+// Distance from a point to a rectangle (0 when inside it).
+function distanceToRect(x, y, rect) {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+}
+
+function moveNoButton(pointer) {
+  if (state !== "response") return;
+
+  const from = noButton.getBoundingClientRect();
+  const yes = yesButton.getBoundingClientRect();
+  const view = viewport();
+  const width = noButton.offsetWidth;
+  const height = noButton.offsetHeight;
+  const rangeX = Math.max(0, view.width - width - EDGE * 2);
+  const rangeY = Math.max(0, view.height - height - EDGE * 2);
+  const origin = pointer || { x: from.left + width / 2, y: from.top + height / 2 };
+  const wanted = Math.min(180, Math.min(view.width, view.height) * 0.4);
+
+  let best = null;
+  for (let i = 0; i < 80; i += 1) {
+    const x = view.left + EDGE + Math.random() * rangeX;
+    const y = view.top + EDGE + Math.random() * rangeY;
+    const rect = { left: x, top: y, right: x + width, bottom: y + height };
+    const clearOfYes =
+      rect.right + CLEARANCE < yes.left || rect.left - CLEARANCE > yes.right ||
+      rect.bottom + CLEARANCE < yes.top || rect.top - CLEARANCE > yes.bottom;
+    if (!clearOfYes) continue;
+
+    const distance = distanceToRect(origin.x, origin.y, rect);
+    if (!best || distance > best.distance) best = { x, y, distance };
+    if (distance >= wanted) break;
+  }
+  if (!best) return;
+
+  // Move it out of the paper so it can travel across the whole screen.
+  if (!noButton.classList.contains("is-loose")) {
+    const hadFocus = document.activeElement === noButton;
+    noButton.style.left = `${from.left}px`;
+    noButton.style.top = `${from.top}px`;
+    noButton.classList.add("is-loose");
+    experience.appendChild(noButton);
+    if (hadFocus) noButton.focus({ preventScroll: true });
+    noButton.getBoundingClientRect(); // apply the start position before moving
+  }
+
+  noButton.style.left = `${best.x}px`;
+  noButton.style.top = `${best.y}px`;
+}
+
+// Desktop: jump when the mouse comes close.
+document.addEventListener("pointermove", (event) => {
+  if (state !== "response" || event.pointerType !== "mouse") return;
+  if (yesButton.contains(event.target)) return;
+  if (distanceToRect(event.clientX, event.clientY, noButton.getBoundingClientRect()) <= NEAR) {
+    moveNoButton({ x: event.clientX, y: event.clientY });
+  }
+});
+
+// Touch: jump on contact; preventDefault stops the follow-up click.
+noButton.addEventListener("touchstart", (event) => {
+  event.preventDefault();
+  const touch = event.changedTouches[0];
+  moveNoButton({ x: touch.clientX, y: touch.clientY });
+}, { passive: false });
+
+// Keyboard, pen or anything else that still manages to activate it.
+noButton.addEventListener("click", (event) => {
+  event.preventDefault();
+  moveNoButton();
+});
+
+// Keep a moved button on screen after rotation or resizing.
+function keepNoButtonVisible() {
+  if (!noButton.classList.contains("is-loose") || state !== "response") return;
+  const view = viewport();
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+  noButton.style.left = `${clamp(parseFloat(noButton.style.left),
+    view.left + EDGE, view.left + view.width - noButton.offsetWidth - EDGE)}px`;
+  noButton.style.top = `${clamp(parseFloat(noButton.style.top),
+    view.top + EDGE, view.top + view.height - noButton.offsetHeight - EDGE)}px`;
+
+  const a = noButton.getBoundingClientRect();
+  const b = yesButton.getBoundingClientRect();
+  const targetX = parseFloat(noButton.style.left);
+  const targetY = parseFloat(noButton.style.top);
+  if (targetX < b.right && targetX + a.width > b.left && targetY < b.bottom && targetY + a.height > b.top) {
+    moveNoButton();
+  }
+}
+
+window.addEventListener("resize", keepNoButtonVisible);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", keepNoButtonVisible);
+
+/* ---------- Final reveal ---------- */
+
+yesButton.addEventListener("click", () => {
+  if (state !== "response") return;
+  setState("reveal");
+  window.clearTimeout(typingTimer);
+  noButton.remove();
+  letterStage.hidden = true;
+  finalCopy.textContent = FINAL_MESSAGE;
+  revealStage.hidden = false;
+  window.scrollTo(0, 0);
+  revealPaper.focus({ preventScroll: true });
+});

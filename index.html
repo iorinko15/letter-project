@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102747">
+  <meta name="description" content="A personal letter.">
+  <title>A Letter</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="experience" id="experience" data-state="initial">
+    <section class="stage stage-letter" id="letterStage" aria-label="A letter">
+      <div class="paper-wrap" id="paperWrap">
+        <img class="trinket trinket-bow" src="assets/gingham-ribbon-bow.png" alt="">
+        <img class="trinket trinket-tape" src="assets/striped-tape.png" alt="">
+        <img class="trinket trinket-star" src="assets/gingham-star.png" alt="">
+        <img class="trinket trinket-heart" src="assets/denim-heart.png" alt="">
+        <img class="trinket trinket-pin" src="assets/push-pin-1.png" alt="">
+
+        <button class="folded-letter" id="openLetter" type="button" aria-label="Click to open the letter">
+          <span class="folded-prompt">Click to open</span>
+        </button>
+
+        <!-- Blank tri-folded sheet, only used while unfolding -->
+        <div class="unfold" id="unfold" aria-hidden="true">
+          <div class="fold fold-top"></div>
+          <div class="fold fold-middle"></div>
+          <div class="fold fold-bottom"></div>
+        </div>
+
+        <article class="letter-paper" id="letterPaper" hidden>
+          <div class="letter-scroll" id="letterScroll" tabindex="0" role="region" aria-label="Letter">
+            <p class="letter-copy" id="letterCopy"></p>
+            <div class="responses" id="responses" hidden>
+              <button class="choice yes-button" id="yesButton" type="button">Yes</button>
+              <span class="no-slot" id="noSlot">
+                <button class="choice no-button" id="noButton" type="button">No</button>
+              </span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="stage stage-reveal" id="revealStage" hidden>
+      <article class="reveal-paper" id="revealPaper" tabindex="-1" aria-label="Final message">
+        <img class="trinket reveal-star" src="assets/gingham-star.png" alt="">
+        <img class="trinket reveal-heart" src="assets/denim-heart.png" alt="">
+        <p class="final-copy" id="finalCopy"></p>
+      </article>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

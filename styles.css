@@ -1,0 +1,334 @@
+:root {
+  color-scheme: light;
+  --navy: #102747;
+  --blue: #244b83;
+  --blue-dark: #193d70;
+  --paper: #f8f5ec;
+  --paper-shade: #e9e3d4;
+  --ink: #172f50;
+  --yellow: #e8ca55;
+
+  --folded-w: min(78vw, 390px);
+  --folded-h: 235px;
+  --paper-w: min(calc(100vw - 38px), 540px);
+  --paper-h: min(calc(100vh - 110px), 760px);
+  --unfold-time: 1.5s;
+}
+
+@supports (height: 100svh) {
+  :root { --paper-h: min(calc(100svh - 110px), 760px); }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--ink);
+  background-color: var(--navy);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* A fixed layer, because background-attachment: fixed is unreliable on iOS */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  background: var(--navy) url("assets/starry-background.png") center / cover no-repeat;
+}
+
+button { font: inherit; }
+
+.experience,
+.stage {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+
+.stage { width: 100%; padding: 48px 19px; }
+
+/* ---------- Letter ---------- */
+
+.paper-wrap {
+  width: var(--folded-w);
+  height: var(--folded-h);
+  position: relative;
+  isolation: isolate;
+}
+
+.experience:not([data-state="initial"]) .paper-wrap {
+  width: var(--paper-w);
+  height: var(--paper-h);
+}
+
+.folded-letter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 3px;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, transparent 49.6%, rgba(23, 47, 80, .16) 50%, #fffdf7 50.6%, transparent 62%),
+    linear-gradient(180deg, #fffdf7, var(--paper) 50%, var(--paper-shade));
+  box-shadow: 0 2px 0 var(--paper-shade), 0 5px 0 var(--paper), 0 18px 45px rgba(0, 0, 0, .35);
+  cursor: pointer;
+}
+
+.folded-prompt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  font-size: 15px;
+  letter-spacing: .04em;
+}
+
+.unfold { display: none; }
+
+.experience:not([data-state="initial"]) .folded-letter { display: none; }
+
+.experience[data-state="unfolding"] .unfold {
+  display: block;
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  animation: widen calc(var(--unfold-time) * .4) ease-in-out both;
+}
+
+/* Starts at the folded letter's size (--from-x / --from-y are set in script.js) */
+@keyframes widen {
+  from { transform: scale(var(--from-x, 1), var(--from-y, 1)); }
+  to   { transform: none; }
+}
+
+/* Decorations stay on the paper's edges while it unfolds */
+.experience[data-state="unfolding"] .paper-wrap .trinket {
+  animation: var(--unfold-time) ease-in-out both;
+}
+.experience[data-state="unfolding"] .paper-wrap :is(.trinket-bow, .trinket-tape, .trinket-star) { animation-name: ride-top; }
+.experience[data-state="unfolding"] .paper-wrap :is(.trinket-heart, .trinket-pin) { animation-name: ride-bottom; }
+
+.trinket-tape, .trinket-heart { --side: 1; }
+.trinket-star, .trinket-pin { --side: -1; }
+.trinket-bow { --side: 0; }
+
+@keyframes ride-top {
+  0%       { translate: calc(var(--side) * var(--dx, 0px)) var(--dy, 0px); }
+  40%, 70% { translate: 0px var(--dy, 0px); }
+  100%     { translate: 0px 0px; }
+}
+
+@keyframes ride-bottom {
+  0%        { translate: calc(var(--side) * var(--dx, 0px)) calc(-1 * var(--dy, 0px)); }
+  30%       { translate: 0px calc(-1 * var(--dy, 0px)); }
+  60%, 100% { translate: 0px 0px; }
+}
+
+.fold {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 33.4%;
+  background: var(--paper);
+}
+
+.fold-middle {
+  top: 33.3%;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .28);
+}
+
+.fold-top {
+  top: 0;
+  transform-origin: bottom center;
+  z-index: 2;
+  animation: unfold-top calc(var(--unfold-time) * .6) calc(var(--unfold-time) * .4) ease-in-out both;
+}
+
+.fold-bottom {
+  top: 66.6%;
+  transform-origin: top center;
+  z-index: 1;
+  animation: unfold-bottom calc(var(--unfold-time) * .6) ease-in-out both;
+}
+
+@keyframes unfold-top {
+  from { transform: rotateX(-179deg); background-color: var(--paper-shade); }
+  to   { transform: rotateX(0); background-color: var(--paper); }
+}
+
+@keyframes unfold-bottom {
+  from { transform: rotateX(179deg); background-color: var(--paper-shade); }
+  to   { transform: rotateX(0); background-color: var(--paper); }
+}
+
+.letter-paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* Non-scrolling margins keep text clear of the decorations */
+  padding: 62px 30px 66px;
+  background:
+    linear-gradient(180deg, transparent 33%, rgba(23, 47, 80, .07) 33.3%, transparent 34.5%,
+      transparent 66.3%, rgba(23, 47, 80, .07) 66.6%, transparent 67.8%),
+    var(--paper);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .28);
+}
+
+.letter-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 6px;
+}
+
+.letter-scroll:focus { outline: none; }
+.letter-scroll:focus-visible,
+.choice:focus-visible,
+.folded-letter:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+.letter-copy,
+.final-copy {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  line-height: 1.8;
+  font-size: clamp(16px, 2.3vw, 19px);
+  margin: 0;
+}
+
+/* ---------- Response buttons ---------- */
+
+.responses {
+  margin-top: 30px;
+  padding: 6px 0 10px;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+.no-slot { display: block; width: 108px; height: 48px; }
+
+.choice {
+  width: 108px;
+  height: 48px;
+  border: 0;
+  border-radius: 4px;
+  outline: 1px dashed currentColor;
+  outline-offset: -5px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .18);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.choice:focus-visible { outline-style: solid; }
+
+.yes-button { background: var(--blue); color: #fff; position: relative; z-index: 11; }
+.yes-button:hover { background: var(--blue-dark); }
+
+.no-button { background: var(--yellow); color: var(--ink); touch-action: none; }
+
+.no-button.is-loose {
+  position: fixed;
+  z-index: 10;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  transition: left .18s ease-out, top .18s ease-out;
+}
+
+/* ---------- Final screen ---------- */
+
+.reveal-paper {
+  width: var(--paper-w);
+  min-height: min(65vh, 560px);
+  background: var(--paper);
+  padding: 70px 38px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  text-align: center;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .28);
+  animation: reveal-in .8s cubic-bezier(.2, .75, .2, 1) both;
+}
+
+.reveal-paper:focus { outline: none; }
+
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Decorations ---------- */
+
+.trinket {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 4;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .2));
+}
+
+.trinket-bow   { width: 140px; top: -34px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+/* The tape cutout is already diagonal, so it needs almost no rotation */
+.trinket-tape  { width: 112px; top: -24px; left: -44px; transform: scaleX(-1) rotate(-4deg); transform-origin: center; }
+.trinket-star  { width: 82px; top: -22px; right: -34px; transform: rotate(8deg); }
+.trinket-heart { width: 84px; bottom: -24px; left: -32px; transform: rotate(-9deg); }
+.trinket-pin   { width: 66px; bottom: -22px; right: -24px; transform: rotate(8deg); }
+
+.reveal-star  { width: 84px; top: -32px; right: -25px; transform: rotate(8deg); }
+.reveal-heart { width: 86px; bottom: -27px; left: -30px; transform: rotate(-9deg); }
+
+@media (max-width: 600px) {
+  :root { --folded-h: 210px; }
+  .letter-paper { padding: 54px 18px 56px; }
+  .trinket-bow   { width: 112px; top: -28px; }
+  .trinket-tape  { width: 82px; top: -16px; left: -18px; }
+  .trinket-star  { width: 60px; top: -16px; right: -14px; }
+  .trinket-heart { width: 62px; bottom: -16px; left: -14px; }
+  .trinket-pin   { width: 50px; bottom: -18px; right: -12px; }
+  .reveal-paper  { padding: 64px 26px; }
+  .reveal-star   { right: -12px; }
+  .reveal-heart  { left: -14px; }
+}
+
+/* Phones held sideways: give the text more of the screen */
+@media (max-height: 500px) {
+  :root { --paper-h: calc(100vh - 48px); --folded-h: 180px; }
+  @supports (height: 100svh) { :root { --paper-h: calc(100svh - 48px); } }
+  .stage { padding-top: 24px; padding-bottom: 24px; }
+  .letter-paper { padding: 30px 42px; }
+  .responses { margin-top: 14px; }
+  .trinket-bow   { width: 90px; top: -22px; }
+  .trinket-tape  { width: 70px; top: -14px; left: -24px; }
+  .trinket-star  { width: 52px; top: -14px; right: -20px; }
+  .trinket-heart { width: 54px; bottom: -14px; left: -22px; }
+  .trinket-pin   { width: 44px; bottom: -14px; right: -18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+  }
+}
